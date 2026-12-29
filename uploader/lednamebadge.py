@@ -905,6 +905,20 @@ class WriteLibUsb(WriteMethod):
         self.dev = None
         self.endpoint = None
 
+    @staticmethod
+    def _ensure_configured(dev):
+        """Select the default configuration unless the device already has one.
+
+        Setting it again is refused with "Resource busy" when another driver
+        holds one of the interfaces, as cdc_acm does on the open firmware.
+        """
+        try:
+            if dev.get_active_configuration() is not None:
+                return
+        except WriteLibUsb.usb.core.USBError:
+            pass
+        dev.set_configuration()
+
     def _get_available_devices(self):
         devs = WriteLibUsb.usb.core.find(idVendor=0x0416, idProduct=0x5020, find_all=True)
         devices = {}
@@ -916,7 +930,7 @@ class WriteLibUsb(WriteMethod):
             except:
                 pass
             try:
-                d.set_configuration()
+                WriteLibUsb._ensure_configured(d)
             except WriteLibUsb.usb.core.USBError:
                 # TODO: use all the nice output in _find_write_method(), somehow.
                 print("No read access to device list!")
@@ -953,7 +967,7 @@ class WriteLibUsb(WriteMethod):
             pass
 
         try:
-            self.dev.set_configuration()
+            WriteLibUsb._ensure_configured(self.dev)
         except WriteLibUsb.usb.core.USBError:
             # TODO: use all the nice output in _find_write_method(), somehow.
             print("No write access to device!")
