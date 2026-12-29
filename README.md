@@ -6,7 +6,8 @@ minutes of animation, in a loop, from the moment the badge is switched on.
 It does nothing else. There is no Bluetooth, no text, no menu. A movie is
 uploaded over USB with the script in [uploader/](uploader/README.md), stored
 in the program flash of the chip, and played from there. Up to 6441 frames
-fit: 4:17 at 25 frames per second, longer at a lower frame rate.
+fit: 4:17 at 25 frames per second, longer at a lower frame rate, see
+[How long a movie can be](#how-long-a-movie-can-be).
 
 Two movies come with it, see [movies/](movies/README.md):
 
@@ -103,6 +104,48 @@ The badge shows a bar that fills up, checks what it stored, and starts to
 play. The file is an animated GIF, PNG or WEBP with frames of exactly 44 x 11
 pixels. [uploader/README.md](uploader/README.md) has the options, what the
 script needs, and how to make a movie from a video.
+
+## How long a movie can be
+
+The limit is the flash memory of the chip, and it counts frames, not seconds.
+The CH582M has 512 KB of flash and 32 KB of RAM:
+
+| Part of the flash | Size | Used for |
+|---|---|---|
+| Program flash | 448 KB | the firmware and the movie |
+| Data flash | 32 KB | nothing |
+| Bootloader | 24 KB | the bootloader of WCH that flashes the chip |
+| Configuration | 8 KB | settings of the chip |
+
+The program flash is divided like this:
+
+| Range | Size | |
+|---|---|---|
+| `0x00000`–`0x0FFFF` | 64 KB | the firmware. It needs about 22 KB, the rest is kept free for it |
+| `0x10000`–`0x100FF` | 256 bytes | the header of the movie |
+| `0x10100`–`0x6FFFF` | 392,960 bytes | the frames |
+
+A frame is stored as it is, without compression: 44 x 11 pixels of one bit
+each, 61 bytes. So 6441 frames fit, whatever is in them, and the running time
+depends on the frame rate of the file:
+
+| Frame rate | Longest movie |
+|---|---|
+| 30 fps | 3:34 |
+| 25 fps | 4:17 |
+| 20 fps | 5:22 |
+| 15 fps | 7:09 |
+| 10 fps | 10:44 |
+
+The frame rate can be anything from 0.1 to 100 frames per second. Drawn
+animation is often made at 12 to 15 frames per second and loses nothing
+there; filmed material looks smooth from about 20.
+
+The RAM does not limit the length. The firmware keeps only the next 32 frames
+decoded in RAM and loads more from the flash while the movie runs.
+
+`python uploader/lednamebadge.py --movie file.gif --preview` prints the
+number of frames, the length and the size of a file without uploading it.
 
 ## Using the badge
 
