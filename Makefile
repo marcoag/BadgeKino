@@ -111,6 +111,39 @@ C_SOURCES += src/auxbtn.c
 endif
 
 
+# The movie firmware: plays one long animation from the program flash and
+# nothing else. No Bluetooth. Build with MOVIE=1, see src/movie/README.md.
+ifeq ($(MOVIE), 1)
+ifneq ($(SLOT),)
+  $(error The movie firmware is a single image: MOVIE=1 cannot be combined with SLOT)
+endif
+TARGET = badgemagic-movie-ch582
+C_SOURCES = \
+CH5xx_ble_firmware_library/StdPeriphDriver/CH58x_gpio.c \
+CH5xx_ble_firmware_library/StdPeriphDriver/CH58x_pwr.c \
+CH5xx_ble_firmware_library/StdPeriphDriver/CH58x_sys.c \
+CH5xx_ble_firmware_library/StdPeriphDriver/CH58x_clk.c \
+CH5xx_ble_firmware_library/StdPeriphDriver/CH58x_adc.c \
+CH5xx_ble_firmware_library/StdPeriphDriver/CH58x_timer0.c \
+CH5xx_ble_firmware_library/StdPeriphDriver/CH58x_timer3.c \
+CH5xx_ble_firmware_library/StdPeriphDriver/CH58x_flash.c \
+CH5xx_ble_firmware_library/RVMSIS/core_riscv.c \
+src/movie/main.c \
+src/movie/hid.c \
+src/movie/movie_format.c \
+src/movie/movie_rx.c \
+src/debug.c \
+src/leddrv.c \
+src/power.c \
+src/font3x5.c \
+src/usb/utils.c \
+src/usb/setup.c \
+src/usb/ctrl.c \
+src/usb/debug.c \
+src/usb/dev.c \
+
+endif
+
 # ASM sources
 ASM_SOURCES =  \
 CH5xx_ble_firmware_library/Startup/startup_CH583.S
@@ -184,6 +217,10 @@ endif
 
 CFLAGS += -DHW_KEY_COUNT=$(KEY_COUNT)
 
+ifeq ($(MOVIE), 1)
+CFLAGS += -DMOVIE_FW=1
+endif
+
 CFLAGS += -DVERSION='"$(VERSION)"' -DVERSION_ABBR='"$(VERSION_ABBR)"'
 CFLAGS += -DCLK_OSC32K=2
 
@@ -222,7 +259,10 @@ endif
 # libraries
 LIBS = -lc -lm -lnosys \
 	./CH5xx_ble_firmware_library/StdPeriphDriver/libISP583.a \
-	./CH5xx_ble_firmware_library/BLE/LIBCH58xBLE.a \
+
+ifneq ($(MOVIE), 1)
+LIBS += ./CH5xx_ble_firmware_library/BLE/LIBCH58xBLE.a
+endif
 
 LIBDIR = 
 LDFLAGS = $(MCU) -mno-save-restore -fmessage-length=0 -fsigned-char -ffunction-sections -fdata-sections -Wunused -Wuninitialized -T $(LDSCRIPT) -nostartfiles -Xlinker --gc-sections -Wl,-Map=$(BUILD_DIR)/$(TARGET).map --specs=nano.specs $(LIBS)
@@ -260,6 +300,12 @@ $(BUILD_DIR)/%.hex: $(BUILD_DIR)/%.elf
 $(BUILD_DIR)/%.bin: $(BUILD_DIR)/%.elf
 	@mkdir -pv $(dir $@)
 	$(BIN) $< $@	
+ifeq ($(MOVIE), 1)
+	@# The stored movie starts at 0x10000 (MOVIE_BASE in movie_format.h)
+	@size=$$(wc -c < $@); if [ $$size -gt 65536 ]; then \
+		echo "$@ is $$size bytes and reaches into the movie area at 0x10000"; \
+		rm -f $@; exit 1; fi
+endif
 
 #######################################
 # Program
