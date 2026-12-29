@@ -130,7 +130,9 @@ void usb_start() {
 	for the first interface (not the interface number) */
 	hiddev_init();
 
+#ifndef MOVIE_FW
 	cdc_acm_init();
+#endif
 
 	init();
 	PFIC_EnableIRQ(USB_IRQn);

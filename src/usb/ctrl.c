@@ -8,6 +8,9 @@ extern void (*if_handlers[])(USB_SETUP_REQ *request);
 extern void (*ep_handlers[])();
 
 void handle_devreq(USB_SETUP_REQ *request);
+#ifdef MOVIE_FW
+void hid_reset(void);
+#endif
 
 static uint8_t address;
 
@@ -110,6 +113,9 @@ static void handle_busReset()
 	R8_UEP5_CTRL = UEP_R_RES_ACK | UEP_T_RES_NAK;
 	R8_UEP6_CTRL = UEP_R_RES_ACK | UEP_T_RES_NAK;
 	R8_UEP7_CTRL = UEP_R_RES_ACK | UEP_T_RES_NAK;
+#ifdef MOVIE_FW
+	hid_reset();
+#endif
 }
 
 static void handle_powerChange()
