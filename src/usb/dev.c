@@ -4,9 +4,7 @@
 #include "debug.h"
 
 extern uint8_t *cfg_desc;
-#ifdef MOVIE_FW
 void hid_reset(void);
-#endif
 
 void usb_set_address(uint8_t ad);
 
@@ -46,7 +44,6 @@ static uint16_t vendor_info[] = {
 	'W', 'A', 'S', ' ', 'H', 'E', 'R', 'E'
 };
 
-#ifdef MOVIE_FW
 /* lednamebadge.py --movie looks for this name before it sends anything */
 static uint16_t product_info[] = {
 	24 | /* bLength */
@@ -56,17 +53,6 @@ static uint16_t product_info[] = {
 	'B', 'a', 'd', 'g', 'e', ' ',
 	'M', 'o', 'v', 'i', 'e'
 };
-#else
-static uint16_t product_info[] = {
-	32 | /* bLength */
-	0x03 << 8, /* bDescriptorType */
-
-	/* bString */
-	'L', 'E', 'D', ' ',
-	'B', 'a', 'd', 'g', 'e', ' ',
-	'M', 'a', 'g', 'i', 'c'
-};
-#endif
 
 static uint16_t serial_number[] = {
 #ifndef HARDWARE_REV1
@@ -176,10 +162,8 @@ static void dev_setConfig(USB_SETUP_REQ *request)
 {
 	_TRACE();
 	devcfg = (request->wValue) & 0xff;
-#ifdef MOVIE_FW
 	// The host starts with DATA0 again on every endpoint
 	hid_reset();
-#endif
 	ctrl_ack();
 }
 

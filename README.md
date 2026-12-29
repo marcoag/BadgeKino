@@ -37,29 +37,30 @@ toolchain, for example
 
 ```sh
 export PREFIX=../MRS_Toolchain_Linux_x64_V1.92/RISC-V_Embedded_GCC/bin/riscv-none-embed-
-MOVIE=1 BUILD_DIR=build-movie make
+make
 ```
 
-The output is `build-movie/badgemagic-movie-ch582.bin`. Pick the line of your
+The output is `build/badgekino-ch582.bin`. Pick the line of your
 badge:
 
 | Badge | Build command |
 |-------|---------------|
-| First-gen (Micro USB) | `MOVIE=1 HARDWARE_REV1=1 make` |
-| Second-gen (USB-C) | `MOVIE=1 make` |
-| Second-gen (USB-C), 2 keys, alternate wiring | `MOVIE=1 LED_T_PB6=1 KEY1_ACTIVE_LOW=1 make` |
-| Third-gen (USB-C) | `MOVIE=1 HARDWARE_REV3=1 make` |
+| First-gen (Micro USB) | `HARDWARE_REV1=1 make` |
+| Second-gen (USB-C) | `make` |
+| Second-gen (USB-C), 2 keys, alternate wiring | `LED_T_PB6=1 KEY1_ACTIVE_LOW=1 make` |
+| Third-gen (USB-C) | `HARDWARE_REV3=1 make` |
 
 Some second-gen badges with 2 keys are wired differently. The two flags are
 independent, use the ones your badge needs:
 
-| With `MOVIE=1 make` | Add |
+| With `make` | Add |
 |---|---|
 | display columns 39 and 40 stay dark | `LED_T_PB6=1` |
 | holding the PA1 button does not switch the badge off | `KEY1_ACTIVE_LOW=1` |
 
-Use a `BUILD_DIR` of its own for every variant, or `make clean` in between.
-`tools/movie/build-movie.sh` builds all four into `movie-builds/`.
+Put `BUILD_DIR=some-dir` in front to keep the variants apart, or
+`make clean` in between. `tools/movie/build-movie.sh` builds all four into
+`movie-builds/`.
 
 ## Flash
 
@@ -81,7 +82,7 @@ Then:
 
 ```sh
 wchisp config reset
-wchisp flash build-movie/badgemagic-movie-ch582.bin
+wchisp flash build/badgekino-ch582.bin
 ```
 
 `wchisp config reset` matters: the firmware writes the movie to the program
@@ -129,10 +130,10 @@ cd uploader/tests && PYTHONPATH=.. python -m unittest
 
 badgekino is built on
 [badgemagic-firmware](https://github.com/fossasia/badgemagic-firmware) by
-FOSSASIA and uses its drivers for the display, the buttons, the battery and
-USB. The sources of that firmware are still in this tree, and `make` without
-`MOVIE=1` still builds it. Its own documentation, and the way back to it or
-to the firmware the badge was sold with, are in that repository.
+FOSSASIA: the drivers for the display, the battery and USB come from there,
+and so does the description of the hardware. That firmware has Bluetooth, a
+mobile app, text and games; for it, and for the way back to it or to the
+firmware the badge was sold with, see that repository.
 
 The uploader is `lednamebadge.py` from
 [led-name-badge-ls32](https://github.com/fossasia/led-name-badge-ls32) with

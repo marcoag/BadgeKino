@@ -1,7 +1,7 @@
 ######################################
 # target
 ######################################
-TARGET = badgemagic-ch582
+TARGET = badgekino-ch582
 
 
 ######################################
@@ -9,10 +9,6 @@ TARGET = badgemagic-ch582
 ######################################
 # Uncomment below line to enable debugging
 # DEBUG = 1
-# Uncomment below to build for USB-C version
-# USBC_VERSION = 1
-# Set to 2 to build for 2-key hardware (default: 4)
-# KEY_COUNT = 2
 # optimization for size
 OPT = -Os
 
@@ -35,11 +31,6 @@ ifeq ($(VERSION_ABBR),unknown)
 endif
 
 #######################################
-# key count variant
-#######################################
-KEY_COUNT ?= 4
-
-#######################################
 # paths
 #######################################
 # Build path
@@ -48,76 +39,7 @@ BUILD_DIR ?= build
 ######################################
 # source
 ######################################
-# C sources
-C_SOURCES = \
-CH5xx_ble_firmware_library/StdPeriphDriver/CH58x_i2c.c \
-CH5xx_ble_firmware_library/StdPeriphDriver/CH58x_timer2.c \
-CH5xx_ble_firmware_library/StdPeriphDriver/CH58x_spi0.c \
-CH5xx_ble_firmware_library/StdPeriphDriver/CH58x_gpio.c \
-CH5xx_ble_firmware_library/StdPeriphDriver/CH58x_pwr.c \
-CH5xx_ble_firmware_library/StdPeriphDriver/CH58x_uart3.c \
-CH5xx_ble_firmware_library/StdPeriphDriver/CH58x_uart2.c \
-CH5xx_ble_firmware_library/StdPeriphDriver/CH58x_sys.c \
-CH5xx_ble_firmware_library/StdPeriphDriver/CH58x_clk.c \
-CH5xx_ble_firmware_library/StdPeriphDriver/CH58x_uart0.c \
-CH5xx_ble_firmware_library/StdPeriphDriver/CH58x_timer1.c \
-CH5xx_ble_firmware_library/StdPeriphDriver/CH58x_pwm.c \
-CH5xx_ble_firmware_library/StdPeriphDriver/CH58x_adc.c \
-CH5xx_ble_firmware_library/StdPeriphDriver/CH58x_timer3.c \
-CH5xx_ble_firmware_library/StdPeriphDriver/CH58x_timer0.c \
-CH5xx_ble_firmware_library/StdPeriphDriver/CH58x_flash.c \
-CH5xx_ble_firmware_library/StdPeriphDriver/CH58x_uart1.c \
-CH5xx_ble_firmware_library/StdPeriphDriver/CH58x_usb2dev.c \
-CH5xx_ble_firmware_library/StdPeriphDriver/CH58x_spi1.c \
-CH5xx_ble_firmware_library/RVMSIS/core_riscv.c \
-src/main.c \
-src/debug.c \
-src/leddrv.c \
-src/button.c \
-src/bmlist.c \
-src/ble/profile/legacy.c \
-src/ble/profile/batt.c \
-src/ble/profile/devinfo.c \
-src/ble/profile/ng.c \
-src/config.c \
-src/legacyctrl.c \
-src/util/crc.c \
-src/ngctrl.c \
-src/ble/setup.c \
-src/ble/peripheral.c \
-src/data.c \
-src/usb/utils.c \
-src/usb/setup.c \
-src/usb/ctrl.c \
-src/usb/debug.c \
-src/usb/dev.c \
-src/usb/composite/hiddev.c \
-src/usb/composite/cdc-serial.c \
-src/xbm.c \
-src/resource.c \
-src/animation.c \
-src/font.c \
-src/font3x5.c \
-src/power.c \
-src/util.c \
-src/game.c \
-$(OTA_SOURCES) \
-src/flappy.c \
-src/pong.c \
-
-# Aux buttons (KEY3/KEY4) only exist on 4-key hardware
-ifeq ($(KEY_COUNT), 4)
-C_SOURCES += src/auxbtn.c
-endif
-
-
-# The movie firmware: plays one long animation from the program flash and
-# nothing else. No Bluetooth. Build with MOVIE=1, see src/movie/README.md.
-ifeq ($(MOVIE), 1)
-ifneq ($(SLOT),)
-  $(error The movie firmware is a single image: MOVIE=1 cannot be combined with SLOT)
-endif
-TARGET = badgemagic-movie-ch582
+# C sources: the movie player, and the drivers it uses
 C_SOURCES = \
 CH5xx_ble_firmware_library/StdPeriphDriver/CH58x_gpio.c \
 CH5xx_ble_firmware_library/StdPeriphDriver/CH58x_pwr.c \
@@ -141,8 +63,6 @@ src/usb/setup.c \
 src/usb/ctrl.c \
 src/usb/debug.c \
 src/usb/dev.c \
-
-endif
 
 # ASM sources
 ASM_SOURCES =  \
@@ -183,8 +103,6 @@ AS_INCLUDES =
 C_INCLUDES =  \
 -ICH5xx_ble_firmware_library/StdPeriphDriver/inc \
 -ICH5xx_ble_firmware_library/RVMSIS \
--ICH5xx_ble_firmware_library/Core \
--ICH5xx_ble_firmware_library/BLE \
 
 # compile gcc flags
 ASFLAGS = $(MCU) $(AS_INCLUDES) $(OPT) -Wall -fdata-sections -ffunction-sections
@@ -210,17 +128,6 @@ endif
 ifeq ($(KEY1_ACTIVE_LOW), 1)
 CFLAGS += -DKEY1_ACTIVE_LOW=1
 endif
-# Exchange the roles of KEY1 and KEY2
-ifeq ($(SWAP_KEYS), 1)
-CFLAGS += -DSWAP_KEYS=1
-endif
-
-CFLAGS += -DHW_KEY_COUNT=$(KEY_COUNT)
-
-ifeq ($(MOVIE), 1)
-CFLAGS += -DMOVIE_FW=1
-endif
-
 CFLAGS += -DVERSION='"$(VERSION)"' -DVERSION_ABBR='"$(VERSION_ABBR)"'
 CFLAGS += -DCLK_OSC32K=2
 
@@ -232,37 +139,11 @@ CFLAGS += -MMD -MP
 # LDFLAGS
 #######################################
 # link script
-# Image layout, selected with SLOT:
-#   (not set)  one self-contained image at 0x0 that can be flashed directly.
-#              No wireless firmware update.
-#   A or B     dual-boot slot image with wireless firmware update. Only boots
-#              together with the bootloader, see bootloader/README.md.
-ifeq ($(SLOT),)
-  LDSCRIPT = CH5xx_ble_firmware_library/Ld/Link.ld
-else ifeq ($(SLOT), A)
-  LDSCRIPT = CH5xx_ble_firmware_library/Ld/Link_SlotA.ld
-else ifeq ($(SLOT), B)
-  LDSCRIPT = CH5xx_ble_firmware_library/Ld/Link_SlotB.ld
-else
-  $(error SLOT must be A, B or not set)
-endif
-
-# Only part of the dual-boot layouts
-OTA_ONLY_SOURCES = src/ble/profile/OTAprofile.c
-
-ifneq ($(SLOT),)
-TARGET = badgemagic-ch582-slot$(SLOT)
-CFLAGS += -DOTA_ENABLED -DTHIS_SLOT_$(SLOT)
-OTA_SOURCES = $(OTA_ONLY_SOURCES)
-endif
+LDSCRIPT = CH5xx_ble_firmware_library/Ld/Link.ld
 
 # libraries
 LIBS = -lc -lm -lnosys \
 	./CH5xx_ble_firmware_library/StdPeriphDriver/libISP583.a \
-
-ifneq ($(MOVIE), 1)
-LIBS += ./CH5xx_ble_firmware_library/BLE/LIBCH58xBLE.a
-endif
 
 LIBDIR = 
 LDFLAGS = $(MCU) -mno-save-restore -fmessage-length=0 -fsigned-char -ffunction-sections -fdata-sections -Wunused -Wuninitialized -T $(LDSCRIPT) -nostartfiles -Xlinker --gc-sections -Wl,-Map=$(BUILD_DIR)/$(TARGET).map --specs=nano.specs $(LIBS)
@@ -299,13 +180,11 @@ $(BUILD_DIR)/%.hex: $(BUILD_DIR)/%.elf
 	
 $(BUILD_DIR)/%.bin: $(BUILD_DIR)/%.elf
 	@mkdir -pv $(dir $@)
-	$(BIN) $< $@	
-ifeq ($(MOVIE), 1)
+	$(BIN) $< $@
 	@# The stored movie starts at 0x10000 (MOVIE_BASE in movie_format.h)
 	@size=$$(wc -c < $@); if [ $$size -gt 65536 ]; then \
 		echo "$@ is $$size bytes and reaches into the movie area at 0x10000"; \
 		rm -f $@; exit 1; fi
-endif
 
 #######################################
 # Program
@@ -319,10 +198,6 @@ isp: $(BUILD_DIR)/$(TARGET).bin
 #######################################
 # clean up
 #######################################
-# Objects of the dual-boot layouts are removed in every layout, so that a
-# build with another SLOT cannot pick up a stale one.
-OTA_ONLY_OBJECTS = $(addprefix $(BUILD_DIR)/, $(OTA_ONLY_SOURCES:.c=.o))
-
 # Print the version, for release tooling
 print-version:
 	@echo $(VERSION)
@@ -331,9 +206,9 @@ print-version-abbr:
 	@echo $(VERSION_ABBR)
 
 clean:
-	rm -f $(OBJECTS) $(OTA_ONLY_OBJECTS)
-	rm -f $(OBJECTS:%.o=%.d) $(OTA_ONLY_OBJECTS:%.o=%.d)
-	rm -f $(OBJECTS:%.o=%.lst) $(OTA_ONLY_OBJECTS:%.o=%.lst)
+	rm -f $(OBJECTS)
+	rm -f $(OBJECTS:%.o=%.d)
+	rm -f $(OBJECTS:%.o=%.lst)
 	rm -f $(BUILD_DIR)/$(TARGET).*
 	find $(BUILD_DIR) -type d -empty -delete 
 

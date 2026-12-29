@@ -1,6 +1,6 @@
 # Movie firmware
 
-A second firmware for the same badges. It does one thing: it plays one long
+The firmware does one thing: it plays one long
 animation, stored in the program flash, in a loop from the moment the badge
 is switched on. There is no Bluetooth, no text, no menu and no game in it.
 The first movie it was made for is 3:39 long: 5477 frames at 25 frames per
@@ -12,40 +12,11 @@ not work with this firmware.
 
 ## Build and flash
 
-```sh
-export PREFIX=../MRS_Toolchain_Linux_x64_V1.92/RISC-V_Embedded_GCC/bin/riscv-none-embed-
-MOVIE=1 BUILD_DIR=build-movie make
-```
+See the [README](../../README.md#build) for the build command of every board
+and for flashing.
 
-The output is `build-movie/badgemagic-movie-ch582.bin`. The board flags of
-the normal firmware apply where they change something:
-
-| Badge | Build command |
-|-------|---------------|
-| First-gen (Micro USB) | `MOVIE=1 HARDWARE_REV1=1 make` |
-| Second-gen (USB-C) | `MOVIE=1 make` |
-| Second-gen (USB-C), 2 keys, alternate wiring | `MOVIE=1 LED_T_PB6=1 KEY1_ACTIVE_LOW=1 make` |
-| Third-gen (USB-C) | `MOVIE=1 HARDWARE_REV3=1 make` |
-
-`KEY_COUNT` and `SWAP_KEYS` make no difference here. Use a `BUILD_DIR` of its
-own, or `make clean` first, when switching between this and the normal
-firmware. `tools/movie/build-movie.sh` builds all four.
-
-Flash it from the bootloader, see [Flash](../../README.md#flash):
-
-```sh
-wchisp config reset
-wchisp flash build-movie/badgemagic-movie-ch582.bin
-```
-
-`wchisp config reset` matters: the firmware writes the movie to the program
-flash itself, and a badge that still has the configuration it was sold with
-may refuse that. The upload then ends with "could not write to its flash
-memory".
-
-To go back, flash the normal firmware the same way. `wchisp flash` only
-erases what the image needs, so a stored movie survives flashing the movie
-firmware again, and it is ignored by the normal firmware.
+`wchisp flash` only erases what the image needs, so a stored movie survives
+flashing the firmware again. Other firmware ignores it, and may overwrite it.
 
 ## Using it
 
@@ -55,7 +26,7 @@ firmware again, and it is ignored by the normal firmware.
 | Switched on without one | `NO MOVIE` |
 | Switched on while charging | the battery level, blinking. A short press of the PA1 button, or the end of charging, starts the movie |
 | Hold the PA1 button for a second | off. The same button switches it on again |
-| Hold the PB22 button for two seconds | restart for the bootloader, as in the normal firmware |
+| Hold the PB22 button for two seconds | restart |
 | During an upload | a bar that fills up. It flickers while the flash is written |
 
 The PA1 button is KEY1 and the PB22 button is KEY2 on most boards. The
