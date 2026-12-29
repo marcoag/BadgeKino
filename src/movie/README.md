@@ -7,8 +7,8 @@ The first movie it was made for is 3:39 long: 5477 frames at 25 frames per
 second.
 
 A movie is uploaded over USB with `lednamebadge.py --movie` from
-[led-name-badge-ls32](https://github.com/fossasia/led-name-badge-ls32). The
-mobile app and uploads of text do not work with this firmware.
+[uploader/](../../uploader/README.md). The mobile app and uploads of text do
+not work with this firmware.
 
 ## Build and flash
 
@@ -31,7 +31,7 @@ the normal firmware apply where they change something:
 own, or `make clean` first, when switching between this and the normal
 firmware. `tools/movie/build-movie.sh` builds all four.
 
-Flash it like the normal firmware, see [Installation](../../README.md#installation):
+Flash it from the bootloader, see [Flash](../../README.md#flash):
 
 ```sh
 wchisp config reset
@@ -58,14 +58,14 @@ firmware again, and it is ignored by the normal firmware.
 | Hold the PB22 button for two seconds | restart for the bootloader, as in the normal firmware |
 | During an upload | a bar that fills up. It flickers while the flash is written |
 
-The PA1 button is KEY1 and the PB22 button is KEY2 on most boards, see the
-table in the [main README](../../README.md). The buttons stay with their
-pins: PB22 is the boot pin of the chip and PA1 is the pin that wakes it.
+The PA1 button is KEY1 and the PB22 button is KEY2 on most boards. The
+buttons stay with their pins: PB22 is the boot pin of the chip and PA1 is the
+pin that wakes it.
 
 Upload a movie, with the badge connected over USB:
 
 ```sh
-python lednamebadge.py --movie movie.gif
+python uploader/lednamebadge.py --movie movie.gif
 ```
 
 The file is an animated GIF, PNG or WEBP with frames of exactly 44 x 11
