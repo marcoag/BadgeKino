@@ -1,3 +1,14 @@
+# badgekino
+
+A fork of [badgemagic-firmware](https://github.com/fossasia/badgemagic-firmware)
+that adds a movie firmware: it plays one long animation, several minutes of
+it, on the 44 x 11 LED badge.
+
+- [src/movie/README.md](src/movie/README.md): the firmware, built with `MOVIE=1 make`
+- [uploader/README.md](uploader/README.md): the script that uploads a movie
+
+The rest of this file is the README of badgemagic-firmware.
+
 # badgemagic-firmware
 
 Hardware details and information to build an open firmware for Bluetooth LED badges, compatible with [Badge Magic app](https://github.com/fossasia/badgemagic-app)
@@ -198,6 +209,12 @@ Wireless firmware update needs the dual-boot layout, selected with `SLOT`:
 > the bootloader, which this repository does not build yet.
 
 Switching `SLOT` requires a clean build, like the other build flags.
+### Movie firmware
+
+`MOVIE=1 make` builds a different, much smaller firmware that only plays one
+long animation (several minutes) from the program flash. See
+[src/movie/README.md](src/movie/README.md).
+
 ## Building and flashing per hardware variant
 
 This firmware supports two independent build choices — you need to know both
