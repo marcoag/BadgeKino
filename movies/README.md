@@ -13,12 +13,16 @@ The badge holds one movie at a time. An upload replaces the one stored.
 
 ## bad-apple.gif
 
+![Six frames of Bad Apple!!](../assets/bad-apple.png)
+
 The shadow art video of "Bad Apple!!". A band of 4:1 from the middle of the
 picture, scaled down with averaging, every pixel black or white:
 
     ffmpeg -i video.mp4 -vf "fps=25,crop=iw:iw/4,scale=44:11:flags=area,format=gray,lut=y='if(gt(val,127),255,0)'" -loop 0 bad-apple.gif
 
 ## xiaoxiao-3.gif
+
+![Six frames of Xiao Xiao No. 3](../assets/xiaoxiao-3.png)
 
 "Xiao Xiao No. 3", the stick figure fight by Zhu Zhiqiang. Scaling it down
 does not work: the limbs of the figures disappear. So the figures are drawn

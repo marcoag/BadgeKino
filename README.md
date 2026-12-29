@@ -16,6 +16,21 @@ Two movies come with it, see [movies/](movies/README.md):
 | `movies/bad-apple.gif` | 3:39 |
 | `movies/xiaoxiao-3.gif` | 1:47 |
 
+What the panel shows, drawn from the frames of the movies (these are not
+photos of a badge):
+
+**Bad Apple!!**
+
+![A few seconds of Bad Apple!! on the 44 x 11 panel](assets/bad-apple-clip.gif)
+
+![Six frames of Bad Apple!!](assets/bad-apple.png)
+
+**Xiao Xiao No. 3**
+
+![A few seconds of Xiao Xiao No. 3 on the 44 x 11 panel](assets/xiaoxiao-3-clip.gif)
+
+![Six frames of Xiao Xiao No. 3](assets/xiaoxiao-3.png)
+
 ## Supported badge
 
 > **Warning: flashing this firmware on another badge can brick it.**
