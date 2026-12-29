@@ -1,0 +1,4 @@
+build*/
+movie-builds/
+tests/movie/test_movie
+__pycache__/
