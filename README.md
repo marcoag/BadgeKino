@@ -1,4 +1,4 @@
-# badgekino
+# BadgeKino
 
 A firmware for the 44 x 11 LED name badge that plays one long movie: several
 minutes of animation, in a loop, from the moment the badge is switched on.
@@ -186,7 +186,7 @@ cd uploader/tests && PYTHONPATH=.. python -m unittest
 
 ## Where it comes from
 
-badgekino is built on
+BadgeKino is built on
 [badgemagic-firmware](https://github.com/fossasia/badgemagic-firmware) by
 FOSSASIA: the drivers for the display, the battery and USB come from there,
 and so does the description of the hardware. That firmware has Bluetooth, a
